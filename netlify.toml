@@ -1,0 +1,25 @@
+[build]
+  command = "npm run build"
+  publish = "www"
+
+[[redirects]]
+  from = "/api-crtm/*"
+  to = "https://crtm.es/widgets/api/:splat"
+  status = 200
+[[redirects]]
+  from = "/api-emt/*"
+  to = "https://openapi.emtmadrid.es/:splat"
+  status = 200
+[[redirects]]
+  from = "/api-okt/*"
+  to = "https://api.oktransportemadrid.com/:splat"
+  status = 200
+[[redirects]]
+  from = "/api-renfe/*"
+  to = "https://tiempo-real.renfe.com/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
