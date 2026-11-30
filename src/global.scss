@@ -35,3 +35,58 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import "@ionic/angular/css/palettes/dark.system.css";
+
+/* ---------------------------------------------------------------- Lady Buses */
+
+/* Marcadores de Metro / Metro Ligero en el mapa */
+.icono-modo span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  color: #fff;
+  font: 700 11px/1 sans-serif;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.popup-parada {
+  font-size: 14px;
+
+  .popup-codigo,
+  .popup-lineas {
+    color: #666;
+    font-size: 12px;
+    margin-top: 2px;
+  }
+
+  button {
+    margin-top: 8px;
+    width: 100%;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--ion-color-primary, #0054e9);
+    color: #fff;
+    font-weight: 600;
+  }
+}
+
+/* Insignia con el número de línea */
+.insignia-linea {
+  display: inline-block;
+  min-width: 40px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Leaflet solo protege sus paneles por defecto del max-width de Ionic */
+.leaflet-vehiculos-pane img {
+  max-width: none !important;
+  max-height: none !important;
+}

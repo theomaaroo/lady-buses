@@ -1,0 +1,48 @@
+.mapa {
+  position: absolute;
+  inset: 0;
+
+  // Paradas atenuadas mientras se muestra un recorrido
+  &.con-recorrido ::ng-deep .leaflet-marker-pane {
+    opacity: 0.5;
+  }
+}
+
+.panel-linea {
+  position: absolute;
+  top: calc(var(--ion-safe-area-top, 0px) + 10px);
+  left: 10px;
+  right: 60px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.chip-linea {
+  --color: #fff;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+
+  ion-icon {
+    color: #fff;
+  }
+}
+
+.aviso {
+  background: var(--ion-background-color, #fff);
+  color: var(--ion-text-color, #000);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.cargando {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+}

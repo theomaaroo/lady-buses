@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">MiAppWebView</string>
-    <string name="title_activity_main">MiAppWebView</string>
-    <string name="package_name">io.ionic.starter</string>
-    <string name="custom_url_scheme">io.ionic.starter</string>
+    <string name="app_name">Lady Buses</string>
+    <string name="title_activity_main">Lady Buses</string>
+    <string name="package_name">omar.ladybuses</string>
+    <string name="custom_url_scheme">omar.ladybuses</string>
 </resources>

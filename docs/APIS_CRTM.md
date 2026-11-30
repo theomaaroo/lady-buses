@@ -45,7 +45,7 @@ Base: `https://crtm.es/widgets/api/`
 |---|---|---|
 | Metro | ✅ (Sol: hora de llegada con precisión de segundos) | ✅ (L1: trenes con coordenadas, `codVehicle` tipo `METRO-1-*88`) |
 | Metro Ligero | ✅ (ML2 en Pozuelo Oeste) | sin probar |
-| Interurbanos | ✅ (42 salidas en Moncloa; horas redondeadas al minuto, puede ser horario y no tiempo real) | ❌ vacío en las líneas 621, 627, 628 y 661 |
+| Interurbanos | ✅ (42 salidas en Moncloa; horas redondeadas al minuto, puede ser horario y no tiempo real) | ✅ en 47 de 60 líneas muestreadas (no en las 62x/661 de Moncloa ni nocturnas de día). Usar el itinerario GTFS y su primera parada |
 | Cercanías | ❌ `times` vacío → usar GTFS-RT de Renfe | sin probar |
 | EMT | ❌ `times` vacío → usar MobilityLabs (fuera de alcance por ahora) | — |
 

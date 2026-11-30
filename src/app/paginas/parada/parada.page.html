@@ -1,0 +1,128 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    @if (parada(); as p) {
+      <ion-title>
+        {{ nombreFavorito() ?? p.nombre }}
+        <div class="subtitulo">{{ modo()!.nombre }} · parada {{ p.codigo.split('_').pop() }}</div>
+      </ion-title>
+      <ion-buttons slot="end">
+        <ion-button (click)="verEnMapa()" aria-label="Ver en el mapa">
+          <ion-icon slot="icon-only" name="map-outline"></ion-icon>
+        </ion-button>
+        @if (esFavorita()) {
+          <ion-button (click)="renombrar()" aria-label="Renombrar favorito">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-button>
+        }
+        <ion-button (click)="alternarFavorito()" [attr.aria-label]="esFavorita() ? 'Quitar de favoritos' : 'Añadir a favoritos'">
+          <ion-icon slot="icon-only" [name]="esFavorita() ? 'star' : 'star-outline'"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    } @else {
+      <ion-title>Parada</ion-title>
+    }
+  </ion-toolbar>
+  @if (cargando()) {
+    <ion-progress-bar type="indeterminate"></ion-progress-bar>
+  }
+</ion-header>
+
+<ion-content>
+  @if (!parada()) {
+    <div class="vacio">
+      <p>No hay ninguna parada seleccionada.</p>
+      <p>Toca una parada en el mapa o búscala.</p>
+      <ion-button fill="outline" routerLink="/buscar">Buscar parada</ion-button>
+    </div>
+  } @else {
+    <ion-refresher slot="fixed" (ionRefresh)="cargar(false, $event)">
+      <ion-refresher-content></ion-refresher-content>
+    </ion-refresher>
+
+    @if (lineas().length) {
+      <div class="lineas">
+        @for (l of lineas(); track l.codigo) {
+          <button class="insignia-linea" [style.background]="l.color" (click)="recorrido(l.codigo)"
+                  [attr.aria-label]="'Ver recorrido de la línea ' + l.numero">
+            {{ l.numero }}
+          </button>
+        }
+      </div>
+    }
+
+    @if (sinCredenciales()) {
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Tiempos de la EMT</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p>
+            Para ver cuándo llega el bus necesitas una cuenta gratuita de EMT MobilityLabs.
+            Introdúcela en Ajustes; se guarda solo en tu móvil.
+          </p>
+          <p>Mientras tanto puedes ver el recorrido o localizar los buses de cada línea.</p>
+          <ion-button expand="block" routerLink="/ajustes">
+            <ion-icon slot="start" name="key-outline"></ion-icon>
+            Configurar EMT
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+      @if (modo()!.localizar) {
+        <ion-list>
+          @for (l of lineas(); track l.codigo) {
+              <ion-item>
+                <span class="insignia-linea" slot="start" [style.background]="l.color">{{ l.numero }}</span>
+                <ion-label>Línea {{ l.numero }}</ion-label>
+                <ion-button slot="end" fill="clear" (click)="localizar(l.codigo)">
+                  <ion-icon slot="start" name="radio-outline"></ion-icon>Localizar
+                </ion-button>
+              </ion-item>
+          }
+        </ion-list>
+      }
+    }
+
+    @if (error(); as e) {
+      <ion-card color="light">
+        <ion-card-content>{{ e }}</ion-card-content>
+      </ion-card>
+    }
+
+    @if (grupos().length) {
+      <ion-list>
+        @for (g of grupos(); track g.codLinea + g.destino) {
+          <ion-item lines="full" class="grupo">
+            <span class="insignia-linea" slot="start" [style.background]="colorDe(g.codLinea)">{{ g.numeroLinea }}</span>
+            <ion-label>
+              <h2>{{ g.destino }}</h2>
+              <p class="tiempos">
+                @for (l of g.llegadas.slice(0, 3); track $index) {
+                  <span [class.proximo]="$first" [class.estimado]="!l.tiempoReal">
+                    {{ texto(l) }}@if (l.distancia && $first) { <small> · {{ l.distancia }} m</small> }
+                  </span>
+                }
+              </p>
+              <div class="acciones">
+                <ion-button size="small" fill="outline" (click)="recorrido(g.codLinea, { sentido: g.sentido, destino: g.destino })">
+                  <ion-icon slot="start" name="navigate-outline"></ion-icon>Recorrido
+                </ion-button>
+                @if (modo()!.localizar) {
+                  <ion-button size="small" fill="outline" (click)="localizar(g.codLinea)">
+                    <ion-icon slot="start" name="radio-outline"></ion-icon>Localizar
+                  </ion-button>
+                }
+              </div>
+            </ion-label>
+          </ion-item>
+        }
+      </ion-list>
+      <p class="pie">
+        @if (actualizado(); as a) { Actualizado a las {{ a.toLocaleTimeString('es-ES') }} · }
+        se refresca cada 30 s.
+        Los tiempos en gris son horarios programados.
+      </p>
+    } @else if (!cargando() && !error() && !sinCredenciales() && actualizado()) {
+      <div class="vacio"><p>No hay llegadas previstas ahora mismo.</p></div>
+    }
+  }
+</ion-content>

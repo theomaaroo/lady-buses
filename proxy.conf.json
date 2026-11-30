@@ -1,0 +1,14 @@
+{
+  "/api-crtm": {
+    "target": "https://crtm.es",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": { "^/api-crtm": "/widgets/api" }
+  },
+  "/api-emt": {
+    "target": "https://openapi.emtmadrid.es",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": { "^/api-emt": "" }
+  }
+}

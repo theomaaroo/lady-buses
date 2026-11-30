@@ -1,9 +1,9 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
-  appName: 'MiAppWebView',
-  webDir: 'www'
+  appId: 'omar.ladybuses',
+  appName: 'Lady Buses',
+  webDir: 'www',
 };
 
 export default config;

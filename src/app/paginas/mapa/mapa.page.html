@@ -1,0 +1,32 @@
+<ion-content [fullscreen]="true" [scrollY]="false">
+  <div #mapa class="mapa"></div>
+
+  @if (estado.recorrido(); as r) {
+    <div class="panel-linea">
+      <ion-chip [style.--background]="r.linea.color" class="chip-linea" (click)="quitarRecorrido()">
+        <ion-label>
+          @if (estado.siguiendo()) {
+            <ion-icon name="bus"></ion-icon>
+            {{ r.linea.numero }} · {{ estado.vehiculos().length }} en ruta
+          } @else {
+            Línea {{ r.linea.numero }}
+          }
+        </ion-label>
+        <ion-icon name="close-circle"></ion-icon>
+      </ion-chip>
+      @if (estado.avisoSeguimiento(); as aviso) {
+        <div class="aviso">{{ aviso }}</div>
+      }
+    </div>
+  }
+
+  @if (cargando) {
+    <div class="cargando"><ion-spinner name="crescent"></ion-spinner></div>
+  }
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="localizarme()" aria-label="Mi ubicación">
+      <ion-icon name="locate"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>
