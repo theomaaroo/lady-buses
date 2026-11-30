@@ -2,6 +2,7 @@
 
 Tiempos de paso y posición de buses del transporte público de Madrid.
 Ionic 8 + Angular 18 + Capacitor 6, sin servidor intermedio.
+La razón de usar estas tecnologías, es poder compilar la aplicación tanto en IOS como en Android, a la vez que se puede desplegar en web.
 
 ## Prueba web
 Puedes probar la web en cualquier navegador [https://lady-buses.netlify.app/mapa](https://lady-buses.netlify.app/mapa)
