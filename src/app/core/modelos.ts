@@ -19,12 +19,12 @@ export interface InfoModo {
 }
 
 export const MODOS: Record<Modo, InfoModo> = {
-  [Modo.Metro]: { nombre: 'Metro', corto: 'M', color: '#0E6FB7', llegadas: false, localizar: false },
-  [Modo.Cercanias]: { nombre: 'Cercanías', corto: 'C', color: '#E4002B', llegadas: false, localizar: false },
+  [Modo.Metro]: { nombre: 'Metro', corto: 'M', color: '#0E6FB7', llegadas: true, localizar: true },
+  [Modo.Cercanias]: { nombre: 'Cercanías', corto: 'C', color: '#E4002B', llegadas: true, localizar: true },
   [Modo.EMT]: { nombre: 'EMT', corto: 'EMT', color: '#0178BC', llegadas: true, localizar: true },
   [Modo.Interurbano]: { nombre: 'Interurbano', corto: 'BUS', color: '#8EBF42', llegadas: true, localizar: true },
   [Modo.Urbano]: { nombre: 'Urbano', corto: 'URB', color: '#E60003', llegadas: true, localizar: true },
-  [Modo.MetroLigero]: { nombre: 'Metro Ligero', corto: 'ML', color: '#3A7DDA', llegadas: false, localizar: false },
+  [Modo.MetroLigero]: { nombre: 'Metro Ligero', corto: 'ML', color: '#3A7DDA', llegadas: true, localizar: false },
 };
 
 export interface Parada {
@@ -70,6 +70,10 @@ export interface Llegada {
   /** Hora prevista de llegada (si la fuente la da). */
   hora?: Date;
   tiempoReal: boolean;
+  /** Retraso en minutos sobre el horario (Cercanías). */
+  retraso?: number;
+  /** Andén o vía. */
+  via?: string;
   vehiculo?: string;
   distancia?: number;
   posicion?: [number, number];
@@ -80,6 +84,10 @@ export interface Vehiculo {
   codLinea: string;
   numeroLinea: string;
   sentido: number;
+  /** Destino del itinerario en el que se ha encontrado el vehículo. */
+  destino?: string;
+  /** Retraso en minutos (Cercanías). */
+  retraso?: number;
   lat: number;
   lon: number;
 }

@@ -102,12 +102,20 @@
                   </span>
                 }
               </p>
+              @if (g.llegadas[0]; as l) {
+                @if (l.retraso || l.via) {
+                  <p class="detalle">
+                    @if (l.retraso) { <span class="retraso">+{{ l.retraso }} min de retraso</span> }
+                    @if (l.via) { <span>Vía {{ l.via }}</span> }
+                  </p>
+                }
+              }
               <div class="acciones">
                 <ion-button size="small" fill="outline" (click)="recorrido(g.codLinea, { sentido: g.sentido, destino: g.destino })">
                   <ion-icon slot="start" name="navigate-outline"></ion-icon>Recorrido
                 </ion-button>
                 @if (modo()!.localizar) {
-                  <ion-button size="small" fill="outline" (click)="localizar(g.codLinea)">
+                  <ion-button size="small" fill="outline" (click)="localizar(g.codLinea, { sentido: g.sentido, destino: g.destino })">
                     <ion-icon slot="start" name="radio-outline"></ion-icon>Localizar
                   </ion-button>
                 }

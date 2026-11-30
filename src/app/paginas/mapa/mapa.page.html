@@ -5,9 +5,9 @@
     <div class="panel-linea">
       <ion-chip [style.--background]="r.linea.color" class="chip-linea" (click)="quitarRecorrido()">
         <ion-label>
-          @if (estado.siguiendo()) {
+          @if (estado.siguiendo(); as s) {
             <ion-icon name="bus"></ion-icon>
-            {{ r.linea.numero }} · {{ estado.vehiculos().length }} en ruta
+            {{ r.linea.numero }}@if (s.destino) { → {{ s.destino }} } · {{ estado.vehiculos().length }} en ruta
           } @else {
             Línea {{ r.linea.numero }}
           }

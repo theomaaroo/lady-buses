@@ -136,15 +136,39 @@ def procesar(modo, z, paradas, lineas, itinerarios):
         sentido = int(t.get("direction_id") or 0) + 1
         viajes[t["trip_id"]] = (cod, t.get("shape_id", ""), sentido, t.get("trip_headsign", ""))
 
+    # Metro: el GTFS tiene un andén por línea (Sol = 4_12, 4_35, 4_48). Se agrupan
+    # por estación con el código más bajo, que es el que acepta oktransportemadrid.
+    alias = {}
+    if modo == "4":
+        por_estacion = defaultdict(list)
+        for s in leer(z, "stops.txt"):
+            if s["stop_id"].startswith("par_") and s.get("parent_station"):
+                por_estacion[s["parent_station"]].append(codigo_parada(modo, s["stop_id"]))
+        for cods in por_estacion.values():
+            base = min(cods, key=lambda c: int(c.split("_")[1]))
+            for c in cods:
+                alias[c] = base
+
     # Recorremos stop_times una vez: líneas por parada y primera parada de cada viaje
     lineas_parada = defaultdict(set)
     primera = {}
+
+    # Líneas sin viajes en el GTFS (p. ej. la L3 de Metro en el GTFS de 2025):
+    # se completan con la API del widget del CRTM.
+    respaldo = []
+    if modo in ("4", "10"):
+        con_viajes = {v[0] for v in viajes.values()}
+        for cod in sorted({c for c in rutas.values() if c not in con_viajes}):
+            for it in itinerarios_crtm(cod):
+                for p in it["paradas"]:
+                    lineas_parada[alias.get(p[0], p[0])].add(cod)
+                respaldo.append((cod, it))
     for st in leer(z, "stop_times.txt"):
         v = viajes.get(st["trip_id"])
         if not v:
             continue
         cod_parada = codigo_parada(modo, st["stop_id"])
-        lineas_parada[cod_parada].add(v[0])
+        lineas_parada[alias.get(cod_parada, cod_parada)].add(v[0])
         seq = int(st["stop_sequence"] or 0)
         if st["trip_id"] not in primera or seq < primera[st["trip_id"]][0]:
             primera[st["trip_id"]] = (seq, cod_parada)
@@ -153,6 +177,8 @@ def procesar(modo, z, paradas, lineas, itinerarios):
         if s.get("location_type", "0") not in ("", "0"):
             continue
         cod = codigo_parada(modo, s["stop_id"])
+        if alias.get(cod, cod) != cod:
+            continue  # andén secundario de una estación de Metro ya agrupada
         if cod in paradas:
             paradas[cod][5] = sorted(set(paradas[cod][5]) | lineas_parada.get(cod, set()),
                                      key=lambda c: orden(lineas[c][0]))
@@ -167,6 +193,19 @@ def procesar(modo, z, paradas, lineas, itinerarios):
             int(modo),
             sorted(lineas_parada[cod], key=lambda c: orden(lineas[c][0])),
         ]
+
+    # Paradas de las líneas de respaldo que no estén en stops.txt
+    for cod, it in respaldo:
+        for c, nombre, lat, lon in it["paradas"]:
+            c = alias.get(c, c)
+            if c not in paradas:
+                paradas[c] = [c, nombre, round(lat, PRECISION), round(lon, PRECISION), int(modo), []]
+            paradas[c][5] = sorted(set(paradas[c][5]) | {cod}, key=lambda x: orden(lineas[x][0]))
+        # Sin trazado oficial: se une la secuencia de paradas.
+        itinerarios[cod].append({
+            "id": it["id"], "d": it["d"], "h": it["h"], "p": it["paradas"][0][0], "n": 1,
+            "s": codificar([(la, lo) for _, _, la, lo in it["paradas"]]),
+        })
 
     # Itinerarios: agrupamos viajes por trazado
     grupos = defaultdict(lambda: {"n": 0, "h": Counter(), "p": Counter()})
@@ -194,14 +233,17 @@ def procesar(modo, z, paradas, lineas, itinerarios):
         lista.sort(key=lambda x: -x[1]["n"])
         total = sum(g["n"] for _, g in lista)
         for i, (shape, g) in enumerate(lista):
-            # el principal siempre; variantes solo si tienen >= 15 % de los viajes
-            if i > 0 and g["n"] < 0.15 * total:
-                continue
-            pts = [(la, lo) for _, la, lo in sorted(formas.get(shape, []))]
             if modo == "6":
+                # En EMT el CRTM solo conoce un itinerario por sentido.
+                if i > 0:
+                    continue
                 ident = f"{cod}_{sentido}__IT_1"
             else:
                 ident = shape
+            # Se guardan todas las variantes (hacen falta para localizar sus buses),
+            # pero el trazado solo del principal y de las que tienen >= 15 % de los viajes.
+            con_trazado = i == 0 or g["n"] >= 0.15 * total
+            pts = [(la, lo) for _, la, lo in sorted(formas.get(shape, []))] if con_trazado else []
             itinerarios[cod].append({
                 "id": ident,
                 "d": sentido,
@@ -210,6 +252,68 @@ def procesar(modo, z, paradas, lineas, itinerarios):
                 "n": g["n"],
                 "s": codificar(simplificar(pts, TOLERANCIA)) if pts else "",
             })
+
+
+def itinerarios_crtm(cod_linea):
+    """Itinerarios y paradas de una línea desde la API del widget del CRTM."""
+    url = ("https://crtm.es/widgets/api/GetLinesInformation.php?activeItinerary=1&codLine="
+           + urllib.request.quote(cod_linea))
+    print(f"  {cod_linea} sin viajes en el GTFS: usando la API del CRTM", file=sys.stderr)
+    try:
+        with urllib.request.urlopen(url, timeout=60) as r:
+            datos = json.load(r)["lines"]["LineInformation"]
+    except Exception as e:  # noqa: BLE001 - es un respaldo, no debe romper la generación
+        print(f"  aviso: no se pudo consultar {cod_linea}: {e}", file=sys.stderr)
+        return []
+    lista = lambda x: x if isinstance(x, list) else [x]  # noqa: E731
+    salida = []
+    for it in lista(datos["itinerary"]["Itinerary"]):
+        paradas = [(p["codStop"], " ".join(p["name"].split()),
+                    float(p["coordinates"]["latitude"]), float(p["coordinates"]["longitude"]))
+                   for p in lista(it["stops"]["StopInformation"])]
+        if paradas:
+            salida.append({"id": it["codItinerary"], "d": int(it["direction"]),
+                           "h": paradas[-1][1], "paradas": paradas})
+    return salida
+
+
+def horarios_cercanias(z):
+    """
+    Recorridos programados de cada tren de Cercanías, para estimar llegadas con
+    la posición en tiempo real de Renfe (tiempo-real.renfe.com/renfe-visor/flota.json).
+
+    Devuelve {"p": [[estaciones], [minutos desde la primera]], ...],
+              "t": {número de tren: índice de patrón}}
+    Si un número de tren tiene varios recorridos, se queda el más frecuente.
+    """
+    import re
+    numero = {}
+    for t in leer(z, "trips.txt"):
+        m = re.match(r"^\d{4}[A-Z](\d+)C", t["trip_id"])
+        if m:
+            numero[t["trip_id"]] = m.group(1)
+
+    paradas_viaje = defaultdict(list)
+    for st in leer(z, "stop_times.txt"):
+        if st["trip_id"] in numero:
+            h, mi, _ = (int(x) for x in (st["arrival_time"] or st["departure_time"]).split(":"))
+            paradas_viaje[st["trip_id"]].append((int(st["stop_sequence"]), st["stop_id"], h * 60 + mi))
+
+    variantes = defaultdict(Counter)
+    for trip, pts in paradas_viaje.items():
+        pts.sort()
+        t0 = pts[0][2]
+        patron = (tuple(p[1] for p in pts), tuple(p[2] - t0 for p in pts))
+        variantes[numero[trip]][patron] += 1
+
+    patrones, indice, trenes = [], {}, {}
+    for num, cont in variantes.items():
+        patron = cont.most_common(1)[0][0]
+        if patron not in indice:
+            indice[patron] = len(patrones)
+            patrones.append([list(patron[0]), list(patron[1])])
+        trenes[num] = indice[patron]
+    return {"p": patrones, "t": trenes}
 
 
 def codigo_parada(modo, stop_id):
@@ -262,6 +366,12 @@ def main():
     lista = sorted(paradas.values(), key=lambda p: (p[4], p[0]))
     with open(os.path.join(args.salida, "paradas.json"), "w", encoding="utf-8") as f:
         json.dump(lista, f, ensure_ascii=False, separators=(",", ":"))
+
+    if "5" in args.modos.split(","):
+        h = horarios_cercanias(descargar("5", args.cache))
+        with open(os.path.join(args.salida, "cercanias.json"), "w", encoding="utf-8") as f:
+            json.dump(h, f, ensure_ascii=False, separators=(",", ":"))
+        print(f"Cercanías: {len(h['t'])} trenes, {len(h['p'])} recorridos distintos", file=sys.stderr)
 
     print(f"OK: {len(lista)} paradas, {len(lineas)} líneas, "
           f"{sum(len(v) for v in itinerarios.values())} itinerarios", file=sys.stderr)

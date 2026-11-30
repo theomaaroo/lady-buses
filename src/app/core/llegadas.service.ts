@@ -1,6 +1,8 @@
 import { Injectable, inject } from '@angular/core';
+import { CercaniasService } from './cercanias.service';
 import { CrtmService } from './crtm.service';
 import { EmtService } from './emt.service';
+import { MetroService } from './metro.service';
 import { Llegada, MODOS, Modo, NoDisponibleError, Parada } from './modelos';
 
 export interface GrupoLlegadas {
@@ -16,6 +18,8 @@ export interface GrupoLlegadas {
 export class LlegadasService {
   private crtm = inject(CrtmService);
   private emt = inject(EmtService);
+  private metro = inject(MetroService);
+  private cercanias = inject(CercaniasService);
 
   async de(parada: Parada): Promise<GrupoLlegadas[]> {
     let lista: Llegada[];
@@ -27,8 +31,15 @@ export class LlegadasService {
       case Modo.Urbano:
         lista = await this.crtm.llegadas(parada.codigo);
         break;
+      case Modo.Metro:
+      case Modo.MetroLigero:
+        lista = await this.metro.llegadas(parada.codigo);
+        break;
+      case Modo.Cercanias:
+        lista = await this.cercanias.llegadas(parada.codigo);
+        break;
       default:
-        throw new NoDisponibleError(`Los tiempos de ${MODOS[parada.modo].nombre} llegarán en la próxima versión.`);
+        throw new NoDisponibleError(`No hay tiempos disponibles para ${MODOS[parada.modo as Modo]?.nombre ?? 'este modo'}.`);
     }
     return agrupar(lista);
   }

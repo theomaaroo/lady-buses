@@ -11,6 +11,8 @@ import { Capacitor, CapacitorHttp, HttpResponse } from '@capacitor/core';
 const BASES = {
   crtm: { nativa: 'https://crtm.es/widgets/api', web: '/api-crtm' },
   emt: { nativa: 'https://openapi.emtmadrid.es', web: '/api-emt' },
+  okt: { nativa: 'https://api.oktransportemadrid.com', web: '/api-okt' },
+  renfe: { nativa: 'https://tiempo-real.renfe.com', web: '/api-renfe' },
 } as const;
 
 export type Api = keyof typeof BASES;

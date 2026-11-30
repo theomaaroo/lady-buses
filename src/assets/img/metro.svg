@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Rombo rojo con franja azul, al estilo de la señalética de Metro de Madrid -->
+  <path d="M32 2 L62 32 L32 62 L2 32 Z" fill="#fff"/>
+  <path d="M32 7 L57 32 L32 57 L7 32 Z" fill="none" stroke="#E2001A" stroke-width="7" stroke-linejoin="miter"/>
+  <rect x="4" y="24" width="56" height="16" fill="#1F3F95"/>
+  <text x="32" y="36.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700"
+        font-size="11" fill="#fff" letter-spacing="0.5">METRO</text>
+</svg>

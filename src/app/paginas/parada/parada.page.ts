@@ -177,8 +177,8 @@ export class ParadaPage {
     }
   }
 
-  async localizar(codLinea: string): Promise<void> {
-    await this.estado.seguir(codLinea);
+  async localizar(codLinea: string, filtro?: { sentido?: number; destino?: string }): Promise<void> {
+    await this.estado.seguir(codLinea, filtro);
     this.router.navigateByUrl('/mapa');
   }
 }

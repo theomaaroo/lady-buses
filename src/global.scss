@@ -86,7 +86,59 @@
 }
 
 /* Leaflet solo protege sus paneles por defecto del max-width de Ionic */
-.leaflet-vehiculos-pane img {
+.leaflet-vehiculos-pane img,
+.icono-bus img {
   max-width: none !important;
   max-height: none !important;
+}
+
+/* Bus en el mapa: icono + punto de color según el sentido */
+.icono-bus {
+  img {
+    width: 34px;
+    height: auto;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+  }
+
+  span {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+  }
+
+  &.sentido-1 span { background: #1e6fd9; }
+  &.sentido-2 span { background: #f08c00; }
+}
+
+/* Tren en el mapa (Metro, Metro Ligero, Cercanías) */
+.icono-tren {
+  span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 2px solid #fff;
+    color: #fff;
+    font: 700 11px/1 sans-serif;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  }
+
+  i {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+  }
+
+  &.sentido-1 i { background: #1e6fd9; }
+  &.sentido-2 i { background: #f08c00; }
 }

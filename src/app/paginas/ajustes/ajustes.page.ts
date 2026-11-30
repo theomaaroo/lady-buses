@@ -71,9 +71,10 @@ import { EmtService } from '../../core/emt.service';
 
       <ion-list-header><ion-label>Acerca de</ion-label></ion-list-header>
       <p class="explicacion">
-        Lady Buses 3.0. Datos: Consorcio Regional de Transportes de Madrid (datos abiertos y API del widget)
-        y EMT Madrid MobilityLabs. Mapa © colaboradores de OpenStreetMap.
-        Esta app no está afiliada al CRTM ni a la EMT.
+        Lady Buses 3.0. Datos: Consorcio Regional de Transportes de Madrid (datos abiertos y API del widget),
+        EMT Madrid MobilityLabs, Renfe (visor de tiempo real) y OK Transporte Madrid.
+        Mapa © colaboradores de OpenStreetMap.
+        Esta app no está afiliada al CRTM, la EMT ni Renfe.
       </p>
     </ion-content>
   `,

@@ -60,10 +60,31 @@ export class MapaPage implements OnDestroy {
     [Modo.Interurbano]: icono('assets/img/bus.png'),
     [Modo.Urbano]: icono('assets/img/bus.png'),
     [Modo.Cercanias]: icono('assets/img/renfe.png'),
-    [Modo.Metro]: iconoTexto('M', MODOS[Modo.Metro].color),
+    [Modo.Metro]: L.icon({ iconUrl: 'assets/img/metro.svg', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -15] }),
     [Modo.MetroLigero]: iconoTexto('ML', MODOS[Modo.MetroLigero].color),
   };
-  private iconoBus = icono('assets/img/cochesito.png', 34);
+  /** Tren de Metro/Cercanías: círculo con el color y número de la línea. */
+  private iconoTren(color: string, numero: string, sentido: number): L.DivIcon {
+    const span = document.createElement('span');
+    span.textContent = numero;
+    span.style.background = color;
+    return L.divIcon({
+      className: `icono-tren sentido-${sentido === 2 ? 2 : 1}`,
+      html: span.outerHTML + '<i></i>',
+      iconSize: [32, 32],
+      iconAnchor: [16, 16],
+    });
+  }
+
+  /** Bus con una etiqueta de color según el sentido (1 = azul, 2 = naranja). */
+  private iconoBus(sentido: number): L.DivIcon {
+    return L.divIcon({
+      className: `icono-bus sentido-${sentido === 2 ? 2 : 1}`,
+      html: '<img src="assets/img/cochesito.png" alt=""><span></span>',
+      iconSize: [34, 30],
+      iconAnchor: [17, 30],
+    });
+  }
   private iconoYo = icono('assets/img/actual.png', 24);
   cargando = true;
 
@@ -189,11 +210,16 @@ export class MapaPage implements OnDestroy {
 
   private dibujarVehiculos(): void {
     const vehiculos = this.estado.vehiculos();
+    const linea = this.estado.siguiendo()?.linea;
     if (!this.mapa) return;
     this.capaVehiculos.clearLayers();
+    const esTren = !!linea && [Modo.Metro, Modo.MetroLigero, Modo.Cercanias].includes(linea.modo);
     for (const v of vehiculos) {
-      L.marker([v.lat, v.lon], { icon: this.iconoBus, zIndexOffset: 1000, pane: 'vehiculos' })
-        .bindTooltip(`${v.numeroLinea} · bus ${v.id}`, { direction: 'top', offset: [0, -30] })
+      const destino = v.destino ? ` → ${v.destino}` : '';
+      const retraso = v.retraso ? ` · +${v.retraso} min` : '';
+      const icono = esTren ? this.iconoTren(linea!.color, v.numeroLinea, v.sentido) : this.iconoBus(v.sentido);
+      L.marker([v.lat, v.lon], { icon: icono, zIndexOffset: 1000, pane: 'vehiculos' })
+        .bindTooltip(`${v.numeroLinea}${destino} · ${v.id}${retraso}`, { direction: 'top', offset: [0, -16] })
         .addTo(this.capaVehiculos);
     }
   }

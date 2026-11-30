@@ -10,7 +10,9 @@ Ionic 8 + Angular 18 + Capacitor 6, sin servidor intermedio.
 | Paradas, líneas y recorridos | GTFS oficiales del CRTM (datos.crtm.es), preprocesados en `src/assets/data/` |
 | Tiempos interurbanos y urbanos | API del widget del CRTM (`GetStopsTimes.php`) |
 | Tiempos EMT | EMT MobilityLabs (requiere credenciales del usuario, en Ajustes) |
-| Posición de buses EMT | API del widget del CRTM (`GetLineLocation.php`) |
+| Posición de buses EMT, interurbanos, urbanos y trenes de Metro | API del widget del CRTM (`GetLineLocation.php`) |
+| Tiempos de Metro y Metro Ligero | api.oktransportemadrid.com (no oficial) |
+| Cercanías: posición y tiempos | Renfe `tiempo-real.renfe.com/renfe-visor/flota.json` + horarios GTFS (`assets/data/cercanias.json`) |
 
 Detalles de las APIs del CRTM: [docs/APIS_CRTM.md](docs/APIS_CRTM.md).
 

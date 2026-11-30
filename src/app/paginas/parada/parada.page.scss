@@ -72,3 +72,15 @@
   text-align: center;
   padding: 0 16px 20px;
 }
+
+.detalle {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  margin-top: 2px;
+
+  .retraso {
+    color: var(--ion-color-danger);
+    font-weight: 600;
+  }
+}
