@@ -3,6 +3,9 @@
 Tiempos de paso y posición de buses del transporte público de Madrid.
 Ionic 8 + Angular 18 + Capacitor 6, sin servidor intermedio.
 
+## Prueba web
+Puedes probar la web en cualquier navegador [https://lady-buses.netlify.app/mapa](https://lady-buses.netlify.app/mapa)
+
 ## Fuentes de datos
 
 | Qué | De dónde |
